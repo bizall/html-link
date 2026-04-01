@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>时尚生态园</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(180deg, #E8F5E9 0%, #C8E6C9 50%, #A5D6A7 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* 顶部状态栏 */
+        .status-bar {
+            background: linear-gradient(135deg, #4CAF50 0%, #66BB6A 100%);
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(76, 175, 80, 0.3);
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid #fff;
+            background: linear-gradient(135deg, #FFD700, #FFA000);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+        
+        .level-tag {
+            background: linear-gradient(135deg, #FFD700, #FFA000);
+            color: #fff;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        
+        .resources {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .resource-item {
+            background: rgba(255,255,255,0.25);
+            backdrop-filter: blur(10px);
+            padding: 6px 12px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #fff;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        
+        .resource-icon {
+            font-size: 14px;
+        }
+        
+        /* 主场景区 */
+        .main-scene {
+            padding: 16px;
+            min-height: calc(100vh - 180px);
+        }
+        
+        .scene-title {
+            text-align: center;
+            color: #2E7D32;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 16px;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        /* 地图区域 */
+        .farm-map {
+            background: linear-gradient(180deg, #81C784 0%, #66BB6A 100%);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 8px 24px rgba(76, 175, 80, 0.25);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .farm-map::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+            opacity: 0.3;
+        }
+        
+        .land-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .land-plot {
+            background: linear-gradient(145deg, #A5D6A7, #81C784);
+            border-radius: 16px;
+            padding: 16px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border: 2px solid rgba(255,255,255,0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .land-plot:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+        }
+        
+        .land-plot.locked {
+            background: linear-gradient(145deg, #BDBDBD, #9E9E9E);
+            opacity: 0.8;
+        }
+        
+        .plot-icon {
+            font-size: 48px;
+            margin-bottom: 8px;
+            display: block;
+        }
+        
+        .plot-name {
+            font-size: 14px;
+            color: #1B5E20;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .plot-status {
+            font-size: 11px;
+            color: #388E3C;
+            background: rgba(255,255,255,0.6);
+            padding: 2px 8px;
+            border-radius: 8px;
+            display: inline-block;
+        }
+        
+        .plot-progress {
+            width: 100%;
+            height: 4px;
+            background: rgba(0,0,0,0.1);
+            border-radius: 2px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+        
+        .plot-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #8BC34A);
+            border-radius: 2px;
+            transition: width 0.3s ease;
+        }
+        
+        .goose-house {
+            grid-column: span 2;
+            background: linear-gradient(145deg, #FFF8E1, #FFECB3);
+            border: 2px solid #FFD54F;
+        }
+        
+        .goose-house .plot-name {
+            color: #F57F17;
+        }
+        
+        /* 快捷操作栏 */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-top: 20px;
+        }
+        
+        .action-btn {
+            background: linear-gradient(145deg, #FFFFFF, #F5F5F5);
+            border-radius: 16px;
+            padding: 16px 8px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+        }
+        
+        .action-icon {
+            font-size: 28px;
+            margin-bottom: 6px;
+            display: block;
+        }
+        
+        .action-text {
+            font-size: 12px;
+            color: #424242;
+            font-weight: 500;
+        }
+        
+        /* 底部导航 */
+        .tab-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(20px);
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0;
+            box-shadow: 0 -2px 20px rgba(0,0,0,0.08);
+            border-top: 1px solid rgba(0,0,0,0.05);
+            z-index: 100;
+        }
+        
+        .tab-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 4px 0;
+        }
+        
+        .tab-item.active .tab-icon {
+            color: #4CAF50;
+            transform: scale(1.1);
+        }
+        
+        .tab-item.active .tab-text {
+            color: #4CAF50;
+            font-weight: 600;
+        }
+        
+        .tab-icon {
+            font-size: 24px;
+            color: #9E9E9E;
+            transition: all 0.3s ease;
+        }
+        
+        .tab-text {
+            font-size: 11px;
+            color: #9E9E9E;
+            transition: all 0.3s ease;
+        }
+        
+        /* 页面内容区 */
+        .page-content {
+            display: none;
+            padding: 16px;
+            padding-bottom: 100px;
+            min-height: calc(100vh - 180px);
+        }
+        
+        .page-content.active {
+            display: block;
+        }
+        
+        /* 任务中心样式 */
+        .task-tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        
+        .task-tab {
+            flex: 1;
+            padding: 12px;
+            background: #fff;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 14px;
+            color: #666;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            transition: all 0.3s ease;
+        }
+        
+        .task-tab.active {
+            background: linear-gradient(135deg, #4CAF50, #66BB6A);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+        }
+        
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .task-item {
+            background: #fff;
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+        }
+        
+        .task-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #E8F5E9, #C8E6C9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        
+        .task-info {
+            flex: 1;
+        }
+        
+        .task-name {
+            font-size: 15px;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .task-reward {
+            font-size: 12px;
+            color: #4CAF50;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .task-btn {
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #4CAF50, #66BB6A);
+            color: #fff;
+            border: none;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+        }
+        
+        .task-btn.completed {
+            background: #E0E0E0;
+            color: #999;
+            box-shadow: none;
+        }
+        
+        /* 兑换商店样式 */
+        .shop-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+        
+        .shop-tab {
+            padding: 10px 20px;
+            background: #fff;
+            border-radius: 20px;
+            font-size: 13px;
+            color: #666;
+            cursor: pointer;
+            white-space: nowrap;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            transition: all 0.3s ease;
+        }
+        
+        .shop-tab.active {
+            background: linear-gradient(135deg, #FF6B6B, #FF8E8E);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
+        }
+        
+        .shop-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        
+        .shop-item {
+            background: #fff;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+        }
+        
+        .shop-item:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+        }
+        
+        .shop-item-img {
+            width: 100%;
+            height: 120px;
+            background: linear-gradient(135deg, #E8F5E9, #C8E6C9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+        }
+        
+        .shop-item-info {
+            padding: 12px;
+        }
+        
+        .shop-item-name {
+            font-size: 14px;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .shop-item-stock {
+            font-size: 11px;
+            color: #999;
+            margin-bottom: 8px;
+        }
+        
+        .shop-item-price {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .price-tag {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            color: #FF6B6B;
+            font-weight: 700;
+            font-size: 14px;
+        }
+        
+        .exchange-btn {
+            padding: 6px 14px;
+            background: linear-gradient(135deg, #FF6B6B, #FF8E8E);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        /* 我的页面样式 */
+        .profile-header {
+            background: linear-gradient(135deg, #4CAF50, #66BB6A);
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 16px;
+            box-shadow: 0 8px 24px rgba(76, 175, 80, 0.25);
+        }
+        
+        .profile-main {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        
+        .profile-avatar {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            border: 3px solid #fff;
+            background: linear-gradient(135deg, #FFD700, #FFA000);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+        }
+        
+        .profile-info h3 {
+            color: #fff;
+            font-size: 20px;
+            margin-bottom: 6px;
+        }
+        
+        .profile-level {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: rgba(255,255,255,0.25);
+            padding: 4px 10px;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 12px;
+        }
+        
+        .profile-stats {
+            display: flex;
+            justify-content: space-around;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #fff;
+            display: block;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: rgba(255,255,255,0.8);
+            margin-top: 2px;
+        }
+        
+        .menu-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .menu-item {
+            background: #fff;
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .menu-item:hover {
+            transform: translateX(4px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+        }
+        
+        .menu-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+        
+        .menu-icon.blue { background: linear-gradient(135deg, #E3F2FD, #BBDEFB); }
+        .menu-icon.green { background: linear-gradient(135deg, #E8F5E9, #C8E6C9); }
+        .menu-icon.orange { background: linear-gradient(135deg, #FFF3E0, #FFE0B2); }
+        .menu-icon.purple { background: linear-gradient(135deg, #F3E5F5, #E1BEE7); }
+        
+        .menu-content {
+            flex: 1;
+        }
+        
+        .menu-title {
+            font-size: 15px;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+        
+        .menu-desc {
+            font-size: 12px;
+            color: #999;
+        }
+        
+        .menu-arrow {
+            font-size: 18px;
+            color: #CCC;
+        }
+        
+        /* 弹窗样式 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.6);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+        }
+        
+        .modal-overlay.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: #fff;
+            border-radius: 24px;
+            width: 90%;
+            max-width: 360px;
+            overflow: hidden;
+            animation: modalSlideUp 0.3s ease;
+        }
+        
+        @keyframes modalSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .modal-header {
+            background: linear-gradient(135deg, #4CAF50, #66BB6A);
+            padding: 24px;
+            text-align: center;
+        }
+        
+        .modal-icon {
+            font-size: 56px;
+            margin-bottom: 12px;
+        }
+        
+        .modal-title {
+            color: #fff;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        
+        .modal-subtitle {
+            color: rgba(255,255,255,0.9);
+            font-size: 13px;
+        }
+        
+        .modal-body {
+            padding: 20px;
+        }
+        
+        .reward-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .reward-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: #F5F5F5;
+            border-radius: 12px;
+        }
+        
+        .reward-icon {
+            font-size: 28px;
+        }
+        
+        .reward-info {
+            flex: 1;
+        }
+        
+        .reward-name {
+            font-size: 14px;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        .reward-desc {
+            font-size: 12px;
+            color: #999;
+        }
+        
+        .reward-count {
+            font-size: 18px;
+            color: #4CAF50;
+            font-weight: 700;
+        }
+        
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .modal-btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .modal-btn.secondary {
+            background: #F5F5F5;
+            color: #666;
+        }
+        
+        .modal-btn.primary {
+            background: linear-gradient(135deg, #4CAF50, #66BB6A);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+        }
+        
+        .modal-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        /* 科普卡片弹窗 */
+        .knowledge-card {
+            background: linear-gradient(135deg, #FFF8E1, #FFECB3);
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+        
+        .knowledge-icon {
+            font-size: 64px;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+        
+        .knowledge-title {
+            font-size: 20px;
+            color: #E65100;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+        
+        .knowledge-content {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.8;
+            text-align: center;
+        }
+        
+        .knowledge-highlight {
+            background: linear-gradient(120deg, #FFE0B2 0%, #FFE0B2 100%);
+            background-repeat: no-repeat;
+            background-size: 100% 40%;
+            background-position: 0 88%;
+            padding: 0 4px;
+            color: #E65100;
+            font-weight: 600;
+        }
+        
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+        
+        .empty-icon {
+            font-size: 80px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+        
+        .empty-text {
+            font-size: 15px;
+            color: #999;
+            margin-bottom: 20px;
+        }
+        
+        /* 隐藏滚动条 */
+        ::-webkit-scrollbar {
+            display: none;
+        }
+        
+        /* 动画 */
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .bounce {
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .float {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .pulse {
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        /* 收获飘字动画 */
+        @keyframes floatUp {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-60px) scale(1.2);
+            }
+        }
+        
+        .float-text {
+            position: absolute;
+            color: #4CAF50;
+            font-weight: 700;
+            font-size: 16px;
+            pointer-events: none;
+            animation: floatUp 1.5s ease-out forwards;
+        }
+        
+        /* 响应式优化 */
+        @media (max-width: 375px) {
+            .quick-actions {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .land-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .goose-house {
+                grid-column: span 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部状态栏 -->
+    <div class="status-bar">
+        <div class="user-info">
+            <div class="avatar">👨</div>
+            <div>
+                <div style="color: #fff; font-size: 14px; font-weight: 600;">时尚达人</div>
+                <span class="level-tag">LV.5 种植大师</span>
+            </div>
+        </div>
+        <div class="resources">
+            <div class="resource-item">
+                <span class="resource-icon">⚡</span>
+                <span>1,280</span>
+            </div>
+            <div class="resource-item">
+                <span class="resource-icon">🎫</span>
+                <span>36</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 首页 - 生态园 -->
+    <div class="main-scene" id="home-page">
+        <div class="scene-title">🌱 我的时尚生态园</div>
+        
+        <div class="farm-map">
+            <div class="land-grid">
+                <div class="land-plot">
+                    <span class="plot-icon bounce">🌿</span>
+                    <div class="plot-name">1号棉田</div>
+                    <div class="plot-status">生长中 2:30:15</div>
+                    <div class="plot-progress">
+                        <div class="plot-progress-bar" style="width: 60%;"></div>
+                    </div>
+                </div>
+                
+                <div class="land-plot">
+                    <span class="plot-icon pulse" style="color: #4CAF50;">🌱</span>
+                    <div class="plot-name">2号棉田</div>
+                    <div class="plot-status" style="color: #FF6B6B;">待收获!</div>
+                    <div class="plot-progress">
+                        <div class="plot-progress-bar" style="width: 100%;"></div>
+                    </div>
+                </div>
+                
+                <div class="land-plot locked">
+                    <span class="plot-icon">🔒</span>
+                    <div class="plot-name">3号棉田</div>
+                    <div class="plot-status">LV.8解锁</div>
+                </div>
+                
+                <div class="land-plot locked">
+                    <span class="plot-icon">🔒</span>
+                    <div class="plot-name">4号棉田</div>
+                    <div class="plot-status">邀请3人解锁</div>
+                </div>
+                
+                <div class="land-plot goose-house">
+                    <span class="plot-icon float">🦢</span>
+                    <div class="plot-name">鹅舍</div>
+                    <div class="plot-status">白鹅产蛋中</div>
+                    <div class="plot-progress">
+                        <div class="plot-progress-bar" style="width: 35%;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="quick-actions">
+            <button class="action-btn" onclick="showToast('进入任务中心')">
+                <span class="action-icon">📋</span>
+                <span class="action-text">任务中心</span>
+            </button>
+            <button class="action-btn" onclick="showToast('进入品质工坊')">
+                <span class="action-icon">🏭</span>
+                <span class="action-text">品质工坊</span>
+            </button>
+            <button class="action-btn" onclick="switchTab('shop')">
+                <span class="action-icon">🛒</span>
+                <span class="action-text">兑换商店</span>
+            </button>
+            <button class="action-btn" onclick="showKnowledgeCard()">
+                <span class="action-icon">📖</span>
+                <span class="action-text">品牌科普</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- 任务中心页面 -->
+    <div class="page-content" id="task-page">
+        <div class="task-tabs">
+            <div class="task-tab active" onclick="switchTaskTab(this, 'daily')">每日任务</div>
+            <div class="task-tab" onclick="switchTaskTab(this, 'growth')">成长任务</div>
+        </div>
+        
+        <div class="task-list" id="daily-tasks">
+            <div class="task-item">
+                <div class="task-icon">🌅</div>
+                <div class="task-info">
+                    <div class="task-name">每日签到</div>
+                    <div class="task-reward">⚡ 20 能量</div>
+                </div>
+                <button class="task-btn">去完成</button>
+            </div>
+            
+            <div class="task-item">
+                <div class="task-icon">🌱</div>
+                <div class="task-info">
+                    <div class="task-name">播种一次</div>
+                    <div class="task-reward">⚡ 30 能量</div>
+                </div>
+                <button class="task-btn">去完成</button>
+            </div>
+            
+            <div class="task-item">
+                <div class="task-icon">👕</div>
+                <div class="task-info">
+                    <div class="task-name">浏览3款商品</div>
+                    <div class="task-reward">⚡ 40 能量</div>
+                </div>
+                <button class="task-btn">去完成</button>
+            </div>
+            
+            <div class="task-item">
+                <div class="task-icon">🛒</div>
+                <div class="task-info">
+                    <div class="task-name">今日购买</div>
+                    <div class="task-reward">⚡ 100 能量</div>
+                </div>
+                <button class="task-btn">去完成</button>
+            </div>
+            
+            <div class="task-item">
+                <div class="task-icon">👥</div>
+                <div class="task-info">
+                    <div class="task-name">邀请好友助力</div>
+                    <div class="task-reward">⚡ 50 能量</div>
+                </div>
+                <button class="task-btn completed">已完成</button>
+            </div>
+        </div>
+        
+        <div class="task-list" id="growth-tasks" style="display: none;">
+            <div class="task-item">
+                <div class="task-icon">🔓</div>
+                <div class="task-info">
+                    <div class="task-name">解锁第3块棉田</div>
+                    <div class="task-reward">🏆 种植新手称号</div>
+                </div>
+                <button class="task-btn">去完成</button>
+            </div>
+            
+            <div class="task-item">
+                <div class="task-icon">🎫</div>
+                <div class="task-info">
+                    <div class="task-name">累计获得100布票</div>
+                    <div class="task-reward">⚡ 500 能量</div>
+                </div>
+                <button class="task-btn">去完成</button>
+            </div>
+            
+            <div class="task-item">
+                <div class="task-icon">👥</div>
+                <div class="task-info">
+                    <div class="task-name">成功邀请5位好友</div>
+                    <div class="task-reward">🎁 专属装扮</div>
+                </div>
+                <button class="task-btn">去完成</button>
+            </div>
+            
+            <div class="task-item">
+                <div class="task-icon">🏭</div>
+                <div class="task-info">
+                    <div class="task-name">工坊升级至LV.5</div>
+                    <div class="task-reward">⚡ 1000 能量</div>
+                </div>
+                <button class="task-btn completed">已完成</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 兑换商店页面 -->
+    <div class="page-content" id="shop-page">
+        <div class="shop-tabs">
+            <div class="shop-tab active" onclick="switchShopTab(this, 'all')">全部</div>
+            <div class="shop-tab" onclick="switchShopTab(this, 'coupon')">优惠券</div>
+            <div class="shop-tab" onclick="switchShopTab(this, 'goods')">实物商品</div>
+            <div class="shop-tab" onclick="switchShopTab(this, 'limited')">限量</div>
+        </div>
+        
+        <div class="shop-grid">
+            <div class="shop-item">
+                <div class="shop-item-img">🎫</div>
+                <div class="shop-item-info">
+                    <div class="shop-item-name">50元无门槛券</div>
+                    <div class="shop-item-stock">剩余 128 张</div>
+                    <div class="shop-item-price">
+                        <div class="price-tag">
+                            <span>🎫</span>
+                            <span>10</span>
+                        </div>
+                        <button class="exchange-btn">兑换</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="shop-item">
+                <div class="shop-item-img" style="background: linear-gradient(135deg, #FFF3E0, #FFE0B2);">👕</div>
+                <div class="shop-item-info">
+                    <div class="shop-item-name">纯棉T恤</div>
+                    <div class="shop-item-stock">剩余 50 件</div>
+                    <div class="shop-item-price">
+                        <div class="price-tag">
+                            <span>🎫</span>
+                            <span>88</span>
+                        </div>
+                        <button class="exchange-btn">兑换</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="shop-item">
+                <div class="shop-item-img" style="background: linear-gradient(135deg, #F3E5F5, #E1BEE7);">🧥</div>
+                <div class="shop-item-info">
+                    <div class="shop-item-name">牛仔外套</div>
+                    <div class="shop-item-stock">剩余 20 件</div>
+                    <div class="shop-item-price">
+                        <div class="price-tag">
+                            <span>🎫</span>
+                            <span>168</span>
+                        </div>
+                        <button class="exchange-btn">兑换</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="shop-item">
+                <div class="shop-item-img" style="background: linear-gradient(135deg, #E3F2FD, #BBDEFB);">🎁</div>
+                <div class="shop-item-info">
+                    <div class="shop-item-name">神秘盲盒</div>
+                    <div class="shop-item-stock">限量 100 个</div>
+                    <div class="shop-item-price">
+                        <div class="price-tag">
+                            <span>🎫</span>
+                            <span>50</span>
+                        </div>
+                        <button class="exchange-btn">兑换</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="shop-item">
+                <div class="shop-item-img" style="background: linear-gradient(135deg, #FFF8E1, #FFECB3);">👜</div>
+                <div class="shop-item-info">
+                    <div class="shop-item-name">帆布包</div>
+                    <div class="shop-item-stock">剩余 80 件</div>
+                    <div class="shop-item-price">
+                        <div class="price-tag">
+                            <span>🎫</span>
+                            <span>38</span>
+                        </div>
+                        <button class="exchange-btn">兑换</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="shop-item">
+                <div class="shop-item-img" style="background: linear-gradient(135deg, #FCE4EC, #F8BBD9);">🧣</div>
+                <div class="shop-item-info">
+                    <div class="shop-item-name">羽绒围巾</div>
+                    <div class="shop-item-stock">剩余 30 件</div>
+                    <div class="shop-item-price">
+                        <div class="price-tag">
+                            <span>🎫</span>
+                            <span>68</span>
+                        </div>
+                        <button class="exchange-btn">兑换</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 我的页面 -->
+    <div class="page-content" id="profile-page">
+        <div class="profile-header">
+            <div class="profile-main">
+                <div class="profile-avatar">👨</div>
+                <div class="profile-info">
+                    <h3>时尚达人</h3>
+                    <span class="profile-level">
+                        <span>🌟</span>
+                        <span>LV.5 种植大师</span>
+                    </span>
+                </div>
+            </div>
+            <div class="profile-stats">
+                <div class="stat-item">
+                    <span class="stat-value">128</span>
+                    <span class="stat-label">累计收获</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value">36</span>
+                    <span class="stat-label">累计布票</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value">12</span>
+                    <span class="stat-label">邀请好友</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="menu-list">
+            <div class="menu-item">
+                <div class="menu-icon blue">👥</div>
+                <div class="menu-content">
+                    <div class="menu-title">我的队伍</div>
+                    <div class="menu-desc">享受产出加成，解锁专属兑换</div>
+                </div>
+                <span class="menu-arrow">›</span>
+            </div>
+            
+            <div class="menu-item">
+                <div class="menu-icon green">🏛️</div>
+                <div class="menu-content">
+                    <div class="menu-title">品牌展览馆</div>
+                    <div class="menu-desc">浏览已解锁的科普卡片</div>
+                </div>
+                <span class="menu-arrow">›</span>
+            </div>
+            
+            <div class="menu-item">
+                <div class="menu-icon orange">📦</div>
+                <div class="menu-content">
+                    <div class="menu-title">兑换记录</div>
+                    <div class="menu-desc">查看历史兑换记录</div>
+                </div>
+                <span class="menu-arrow">›</span>
+            </div>
+            
+            <div class="menu-item">
+                <div class="menu-icon purple">❓</div>
+                <div class="menu-content">
+                    <div class="menu-title">帮助中心</div>
+                    <div class="menu-desc">常见问题与游戏规则</div>
+                </div>
+                <span class="menu-arrow">›</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部导航 -->
+    <div class="tab-bar">
+        <div class="tab-item active" data-page="home" onclick="switchTab('home')">
+            <span class="tab-icon">🏠</span>
+            <span class="tab-text">首页</span>
+        </div>
+        <div class="tab-item" data-page="task" onclick="switchTab('task')">
+            <span class="tab-icon">📋</span>
+            <span class="tab-text">任务</span>
+        </div>
+        <div class="tab-item" data-page="shop" onclick="switchTab('shop')">
+            <span class="tab-icon">🛒</span>
+            <span class="tab-text">兑换</span>
+        </div>
+        <div class="tab-item" data-page="profile" onclick="switchTab('profile')">
+            <span class="tab-icon">👤</span>
+            <span class="tab-text">我的</span>
+        </div>
+    </div>
+
+    <!-- 收获弹窗 -->
+    <div class="modal-overlay" id="harvest-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-icon bounce">🎉</div>
+                <div class="modal-title">收获成功！</div>
+                <div class="modal-subtitle">辛勤耕耘，终有回报</div>
+            </div>
+            <div class="modal-body">
+                <div class="reward-list">
+                    <div class="reward-item">
+                        <span class="reward-icon">🌸</span>
+                        <div class="reward-info">
+                            <div class="reward-name">优质棉花</div>
+                            <div class="reward-desc">制作牛仔布原料</div>
+                        </div>
+                        <span class="reward-count">+3</span>
+                    </div>
+                    <div class="reward-item">
+                        <span class="reward-icon">⚡</span>
+                        <div class="reward-info">
+                            <div class="reward-name">能量奖励</div>
+                            <div class="reward-desc">可用于种植加速</div>
+                        </div>
+                        <span class="reward-count">+10</span>
+                    </div>
+                    <div class="reward-item">
+                        <span class="reward-icon">📖</span>
+                        <div class="reward-info">
+                            <div class="reward-name">品牌知识卡</div>
+                            <div class="reward-desc">解锁棉花种植历史</div>
+                        </div>
+                        <span class="reward-count">+1</span>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button class="modal-btn secondary" onclick="closeModal('harvest-modal')">继续种植</button>
+                    <button class="modal-btn primary" onclick="closeModal('harvest-modal')">去合成布票</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 科普卡片弹窗 -->
+    <div class="modal-overlay" id="knowledge-modal">
+        <div class="modal-content">
+            <div class="modal-header" style="background: linear-gradient(135deg, #FF6B6B, #FF8E8E);">
+                <div class="modal-icon bounce">📖</div>
+                <div class="modal-title">品牌科普</div>
+                <div class="modal-subtitle">了解时尚背后的故事</div>
+            </div>
+            <div class="modal-body">
+                <div class="knowledge-card">
+                    <div class="knowledge-icon">🌱</div>
+                    <div class="knowledge-title">棉花的奇妙旅程</div>
+                    <div class="knowledge-content">
+                        每一朵棉花都需要<span class="knowledge-highlight">120天</span>的自然生长周期。
+                        从播种到收获，我们坚持不使用化学催熟剂，
+                        让棉花在自然阳光下成熟，保证每一根纤维的纯净与柔软。
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button class="modal-btn secondary" onclick="closeModal('knowledge-modal')">关闭</button>
+                    <button class="modal-btn primary" onclick="collectKnowledgeReward()">领取奖励 ⚡20</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast提示 -->
+    <div id="toast" style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(0,0,0,0.8); color: #fff; padding: 12px 24px; border-radius: 8px; font-size: 14px; z-index: 2000; display: none;"></div>
+
+    <script>
+        // 切换底部导航
+        function switchTab(tab) {
+            // 更新底部导航状态
+            document.querySelectorAll('.tab-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            document.querySelector(`[data-page="${tab}"]`).classList.add('active');
+            
+            // 切换页面内容
+            document.querySelectorAll('.main-scene, .page-content').forEach(page => {
+                page.classList.remove('active');
+                page.style.display = 'none';
+            });
+            
+            if (tab === 'home') {
+                document.getElementById('home-page').style.display = 'block';
+            } else {
+                document.getElementById(`${tab}-page`).style.display = 'block';
+                document.getElementById(`${tab}-page`).classList.add('active');
+            }
+        }
+        
+        // 任务标签切换
+        function switchTaskTab(el, type) {
+            document.querySelectorAll('.task-tab').forEach(tab => tab.classList.remove('active'));
+            el.classList.add('active');
+            
+            document.getElementById('daily-tasks').style.display = type === 'daily' ? 'flex' : 'none';
+            document.getElementById('growth-tasks').style.display = type === 'growth' ? 'flex' : 'none';
+        }
+        
+        // 商店标签切换
+        function switchShopTab(el, type) {
+            document.querySelectorAll('.shop-tab').forEach(tab => tab.classList.remove('active'));
+            el.classList.add('active');
+        }
+        
+        // 显示弹窗
+        function showModal(id) {
+            document.getElementById(id).classList.add('active');
+        }
+        
+        // 关闭弹窗
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+        
+        // 显示Toast
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.style.display = 'block';
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 2000);
+        }
+        
+        // 显示科普卡片
+        function showKnowledgeCard() {
+            showModal('knowledge-modal');
+        }
+        
+        // 领取科普奖励
+        function collectKnowledgeReward() {
+            closeModal('knowledge-modal');
+            showToast('领取成功！能量 +20');
+        }
+        
+        // 点击棉田收获
+        document.querySelectorAll('.land-plot').forEach(plot => {
+            plot.addEventListener('click', function() {
+                const status = this.querySelector('.plot-status');
+                if (status && status.textContent.includes('待收获')) {
+                    showModal('harvest-modal');
+                    // 添加飘字动画
+                    const floatText = document.createElement('div');
+                    floatText.className = 'float-text';
+                    floatText.textContent = '+3 棉花';
+                    floatText.style.left = '50%';
+                    floatText.style.top = '40%';
+                    this.appendChild(floatText);
+                    setTimeout(() => floatText.remove(), 1500);
+                } else if (this.classList.contains('locked')) {
+                    showToast('该地块暂未解锁');
+                }
+            });
+        });
+        
+        // 初始化首页
+        document.getElementById('home-page').style.display = 'block';
+    </script>
+</body>
+</html>
